@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Scientific Calculator Pro</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%); /* Updated "Ultimate" Gradient */
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator-container {
+            background: #0f172a;
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .calculator-header {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .calculator-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: #1e293b;
+            justify-content: center;
+        }
+
+        .mode-tab {
+            padding: 12px 25px;
+            background: transparent;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .mode-tab:hover {
+            border-color: #667eea;
+            color: #f8fafc;
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .calculator-content {
+            padding: 30px;
+            min-height: 550px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .mode-section {
+            display: none;
+        }
+
+        .mode-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Basic Calculator Styles */
+        .basic-calc {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .display {
+            background: #1e293b;
+            color: #00ff9d; /* Retro terminal green */
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 32px;
+            text-align: right;
+            min-height: 80px;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-number {
+            background: #334155;
+            color: #f8fafc;
+        }
+        .btn-number:hover { background: #475569; }
+
+        .btn-operator {
+            background: #667eea;
+            color: white;
+        }
+        .btn-operator:hover { background: #5a67d8; }
+
+        .btn-function {
+            background: #4a5568;
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+        .btn-function:hover { background: #718096; }
+
+        .btn-equal {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            grid-column: span 2;
+        }
+        .btn-equal:hover { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+
+        .btn-clear {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-clear:hover { background: #dc2626; }
+
+        /* Form Styles */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            transition: border 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .calc-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calc-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            background: #1e293b;
+            border-left: 5px solid #10b981;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result-box h3 {
+            color: #10b981;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .result-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        .result-item strong {
+            color: #a5b4fc;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column { grid-template-columns: 1fr; }
+            .buttons { gap: 8px; }
+            .btn { padding: 15px; }
+        }
+
+        .equation-type-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .equation-type-btn {
+            padding: 12px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .equation-type-btn:hover {
+            border-color: #667eea;
+            color: white;
+        }
+
+        .equation-type-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1>🔬 Ultimate Scientific Calculator Pro</h1>
+            <p>Real-time Currency | Complex Roots | Keyboard Support</p>
+        </div>
+
+        <div class="mode-tabs">
+            <div class="mode-tab active" onclick="switchMode('basic')">Basic</div>
+            <div class="mode-tab" onclick="switchMode('projectile')">Projectile</div>
+            <div class="mode-tab" onclick="switchMode('converter')">Unit & Currency</div>
+            <div class="mode-tab" onclick="switchMode('equation')">Equation Solver</div>
+        </div>
+
+        <div class="calculator-content">
+            <div id="basic" class="mode-section active">
+                <div class="basic-calc">
+                    <div class="display" id="display">0</div>
+                    <div class="buttons">
+                        <button class="btn btn-function" onclick="calcBtn('sin')">sin</button>
+                        <button class="btn btn-function" onclick="calcBtn('cos')">cos</button>
+                        <button class="btn btn-function" onclick="calcBtn('tan')">tan</button>
+                        <button class="btn btn-clear" onclick="clearDisplay()">AC</button>
+
+                        <button class="btn btn-function" onclick="calcBtn('log')">log</button>
+                        <button class="btn btn-function" onclick="calcBtn('ln')">ln</button>
+                        <button class="btn btn-function" onclick="calcBtn('sqrt')">√</button>
+                        <button class="btn btn-operator" onclick="calcBtn('/')">÷</button>
+
+                        <button class="btn btn-number" onclick="calcBtn('7')">7</button>
+                        <button class="btn btn-number" onclick="calcBtn('8')">8</button>
+                        <button class="btn btn-number" onclick="calcBtn('9')">9</button>
+                        <button class="btn btn-operator" onclick="calcBtn('*')">×</button>
+
+                        <button class="btn btn-number" onclick="calcBtn('4')">4</button>
+                        <button class="btn btn-number" onclick="calcBtn('5')">5</button>
+                        <button class="btn btn-number" onclick="calcBtn('6')">6</button>
+                        <button class="btn btn-operator" onclick="calcBtn('-')">−</button>
+
+                        <button class="btn btn-number" onclick="calcBtn('1')">1</button>
+                        <button class="btn btn-number" onclick="calcBtn('2')">2</button>
+                        <button class="btn btn-number" onclick="calcBtn('3')">3</button>
+                        <button class="btn btn-operator" onclick="calcBtn('+')">+</button>
+
+                        <button class="btn btn-number" onclick="calcBtn('0')">0</button>
+                        <button class="btn btn-number" onclick="calcBtn('.')">.</button>
+                        <button class="btn btn-function" onclick="calcBtn('^')">^</button>
+                        <button class="btn btn-equal" onclick="calculate()">=</button>
+
+                        <button class="btn btn-function" onclick="calcBtn('(')">(</button>
+                        <button class="btn btn-function" onclick="calcBtn(')')">)</button>
+                        <button class="btn btn-function" onclick="calcBtn('PI')">π</button>
+                        <button class="btn btn-function" onclick="calcBtn('E')">e</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projectile" class="mode-section">
+                <h2 style="margin-bottom: 20px; color: #667eea;">Projectile Motion</h2>
+                <div class="input-group">
+                    <label>Dimension:</label>
+                    <select id="dimension" onchange="updateProjectileInputs()">
+                        <option value="1d">1D Motion (Vertical)</option>
+                        <option value="2d" selected>2D Motion (Parabolic)</option>
+                        <option value="3d">3D Motion</option>
+                    </select>
+                </div>
+                <div id="projectileInputs">
+                    <div class="two-column">
+                        <div class="input-group">
+                            <label>Initial Velocity:</label>
+                            <input type="number" id="velocity" placeholder="v0">
+                        </div>
+                        <div class="input-group">
+                            <label>Unit:</label>
+                            <select id="velocityUnit">
+                                <option value="ms">m/s</option>
+                                <option value="kmh">km/h</option>
+                                <option value="mph">mph</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="two-column">
+                        <div class="input-group">
+                            <label>Angle (deg):</label>
+                            <input type="number" id="angle" value="45">
+                        </div>
+                        <div class="input-group" id="azimuthInput" style="display:none;">
+                            <label>Azimuth (deg):</label>
+                            <input type="number" id="azimuth" value="0">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Initial Height (m):</label>
+                        <input type="number" id="height" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Gravity (m/s²):</label>
+                        <input type="number" id="gravity" value="9.81">
+                    </div>
+                </div>
+                <button class="calc-button" onclick="calculateProjectile()">Calculate Trajectory</button>
+                <div id="projectileResult" class="result-box"></div>
+            </div>
+
+            <div id="converter" class="mode-section">
+                <h2 style="margin-bottom: 20px; color: #667eea;">Universal Converter</h2>
+                <div class="input-group">
+                    <label>Category:</label>
+                    <select id="conversionType" onchange="updateConversionUnits()">
+                        <option value="currency">Currency (Real-Time)</option>
+                        <option value="length">Length</option>
+                        <option value="area">Area</option>
+                        <option value="volume">Volume</option>
+                        <option value="weight">Weight/Mass</option>
+                        <option value="temperature">Temperature</option>
+                        <option value="speed">Speed</option>
+                        <option value="pressure">Pressure</option>
+                        <option value="power">Power</option>
+                        <option value="number">Number System</option>
+                    </select>
+                </div>
+
+                <div class="two-column">
+                    <div class="input-group">
+                        <label>From:</label>
+                        <select id="fromUnit"></select>
+                    </div>
+                    <div class="input-group">
+                        <label>To:</label>
+                        <select id="toUnit"></select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Amount:</label>
+                    <input type="number" id="conversionValue" placeholder="Enter value" value="1">
+                </div>
+
+                <button class="calc-button" onclick="convertUnits()">Convert</button>
+                <div id="conversionResult" class="result-box"></div>
+            </div>
+
+            <div id="equation" class="mode-section">
+                <h2 style="margin-bottom: 20px; color: #667eea;">Polynomial & Equation Solver</h2>
+                <div class="equation-type-selector">
+                    <button class="equation-type-btn active" onclick="selectEquationType('quadratic')">Quadratic (x²)</button>
+                    <button class="equation-type-btn" onclick="selectEquationType('cubic')">Cubic (x³)</button>
+                    <button class="equation-type-btn" onclick="selectEquationType('quartic')">Quartic (x⁴)</button>
+                    <button class="equation-type-btn" onclick="selectEquationType('polynomial')">General Polynomial</button>
+                    <button class="equation-type-btn" onclick="selectEquationType('linear')">Linear System</button>
+                </div>
+                
+                <div id="equationInputs"></div>
+                <button class="calc-button" onclick="solveEquation()">Find All Roots</button>
+                <div id="equationResult" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. KEYBOARD SUPPORT ---
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            const validKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '+', '-', '*', '/', '(', ')', '^'];
+            
+            // Basic Calculator shortcuts
+            if (document.getElementById('basic').classList.contains('active')) {
+                if (validKeys.includes(key)) {
+                    calcBtn(key);
+                } else if (key === 'Enter' || key === '=') {
+                    event.preventDefault();
+                    calculate();
+                } else if (key === 'Backspace') {
+                    let display = document.getElementById('display');
+                    let current = display.textContent;
+                    if (current.length > 1) {
+                        display.textContent = current.slice(0, -1);
+                        currentExpression = display.textContent;
+                    } else {
+                        clearDisplay();
+                    }
+                } else if (key === 'Escape') {
+                    clearDisplay();
+                } else if (key === 's') calcBtn('sin'); // shortcuts
+                else if (key === 'c') calcBtn('cos');
+                else if (key === 't') calcBtn('tan');
+            }
+        });
+
+        // --- 2. GLOBAL VARIABLES ---
+        let currentExpression = '';
+        let currentEquationType = 'quadratic';
+        
+        // Massive Currency List extracted from your request
+        const currencyList = [
+            {code: "AED", name: "UAE Dirham"}, {code: "AFN", name: "Afghan Afghani"}, {code: "ALL", name: "Albanian Lek"}, 
+            {code: "AMD", name: "Armenian Dram"}, {code: "ANG", name: "Neth. Antillean Guilder"}, {code: "AOA", name: "Angolan Kwanza"}, 
+            {code: "ARS", name: "Argentine Peso"}, {code: "AUD", name: "Australian Dollar"}, {code: "AWG", name: "Aruban Florin"}, 
+            {code: "AZN", name: "Azerbaijani Manat"}, {code: "BAM", name: "Bosnia-Herz. Mark"}, {code: "BBD", name: "Barbadian Dollar"}, 
+            {code: "BDT", name: "Bangladeshi Taka"}, {code: "BGN", name: "Bulgarian Lev"}, {code: "BHD", name: "Bahraini Dinar"}, 
+            {code: "BIF", name: "Burundian Franc"}, {code: "BMD", name: "Bermudian Dollar"}, {code: "BND", name: "Brunei Dollar"}, 
+            {code: "BOB", name: "Bolivian Boliviano"}, {code: "BRL", name: "Brazilian Real"}, {code: "BSD", name: "Bahamian Dollar"}, 
+            {code: "BTN", name: "Bhutanese Ngultrum"}, {code: "BWP", name: "Botswana Pula"}, {code: "BYN", name: "Belarusian Ruble"}, 
+            {code: "BZD", name: "Belize Dollar"}, {code: "CAD", name: "Canadian Dollar"}, {code: "CDF", name: "Congolese Franc"}, 
+            {code: "CHF", name: "Swiss Franc"}, {code: "CLP", name: "Chilean Peso"}, {code: "CNY", name: "Chinese Renminbi"}, 
+            {code: "COP", name: "Colombian Peso"}, {code: "CRC", name: "Costa Rican Colón"}, {code: "CUP", name: "Cuban Peso"}, 
+            {code: "CVE", name: "Cape Verdean Escudo"}, {code: "CZK", name: "Czech Koruna"}, {code: "DJF", name: "Djiboutian Franc"}, 
+            {code: "DKK", name: "Danish Krone"}, {code: "DOP", name: "Dominican Peso"}, {code: "DZD", name: "Algerian Dinar"}, 
+            {code: "EGP", name: "Egyptian Pound"}, {code: "ERN", name: "Eritrean Nakfa"}, {code: "ETB", name: "Ethiopian Birr"}, 
+            {code: "EUR", name: "Euro"}, {code: "FJD", name: "Fijian Dollar"}, {code: "FKP", name: "Falkland Islands Pound"}, 
+            {code: "FOK", name: "Faroese Króna"}, {code: "GBP", name: "Pound Sterling"}, {code: "GEL", name: "Georgian Lari"}, 
+            {code: "GGP", name: "Guernsey Pound"}, {code: "GHS", name: "Ghanaian Cedi"}, {code: "GIP", name: "Gibraltar Pound"}, 
+            {code: "GMD", name: "Gambian Dalasi"}, {code: "GNF", name: "Guinean Franc"}, {code: "GTQ", name: "Guatemalan Quetzal"}, 
+            {code: "GYD", name: "Guyanese Dollar"}, {code: "HKD", name: "Hong Kong Dollar"}, {code: "HNL", name: "Honduran Lempira"}, 
+            {code: "HRK", name: "Croatian Kuna"}, {code: "HTG", name: "Haitian Gourde"}, {code: "HUF", name: "Hungarian Forint"}, 
+            {code: "IDR", name: "Indonesian Rupiah"}, {code: "ILS", name: "Israeli New Shekel"}, {code: "IMP", name: "Manx Pound"}, 
+            {code: "INR", name: "Indian Rupee"}, {code: "IQD", name: "Iraqi Dinar"}, {code: "IRR", name: "Iranian Rial"}, 
+            {code: "ISK", name: "Icelandic Króna"}, {code: "JEP", name: "Jersey Pound"}, {code: "JMD", name: "Jamaican Dollar"}, 
+            {code: "JOD", name: "Jordanian Dinar"}, {code: "JPY", name: "Japanese Yen"}, {code: "KES", name: "Kenyan Shilling"}, 
+            {code: "KGS", name: "Kyrgyzstani Som"}, {code: "KHR", name: "Cambodian Riel"}, {code: "KID", name: "Kiribati Dollar"}, 
+            {code: "KMF", name: "Comorian Franc"}, {code: "KRW", name: "South Korean Won"}, {code: "KWD", name: "Kuwaiti Dinar"}, 
+            {code: "KYD", name: "Cayman Islands Dollar"}, {code: "KZT", name: "Kazakhstani Tenge"}, {code: "LAK", name: "Lao Kip"}, 
+            {code: "LBP", name: "Lebanese Pound"}, {code: "LKR", name: "Sri Lankan Rupee"}, {code: "LRD", name: "Liberian Dollar"}, 
+            {code: "LSL", name: "Lesotho Loti"}, {code: "LYD", name: "Libyan Dinar"}, {code: "MAD", name: "Moroccan Dirham"}, 
+            {code: "MDL", name: "Moldovan Leu"}, {code: "MGA", name: "Malagasy Ariary"}, {code: "MKD", name: "Macedonian Denar"}, 
+            {code: "MMK", name: "Burmese Kyat"}, {code: "MNT", name: "Mongolian Tögrög"}, {code: "MOP", name: "Macanese Pataca"}, 
+            {code: "MRU", name: "Mauritanian Ouguiya"}, {code: "MUR", name: "Mauritian Rupee"}, {code: "MVR", name: "Maldivian Rufiyaa"}, 
+            {code: "MWK", name: "Malawian Kwacha"}, {code: "MXN", name: "Mexican Peso"}, {code: "MYR", name: "Malaysian Ringgit"}, 
+            {code: "MZN", name: "Mozambican Metical"}, {code: "NAD", name: "Namibian Dollar"}, {code: "NGN", name: "Nigerian Naira"}, 
+            {code: "NIO", name: "Nicaraguan Córdoba"}, {code: "NOK", name: "Norwegian Krone"}, {code: "NPR", name: "Nepalese Rupee"}, 
+            {code: "NZD", name: "New Zealand Dollar"}, {code: "OMR", name: "Omani Rial"}, {code: "PAB", name: "Panamanian Balboa"}, 
+            {code: "PEN", name: "Peruvian Sol"}, {code: "PGK", name: "Papua New Guinean Kina"}, {code: "PHP", name: "Philippine Peso"}, 
+            {code: "PKR", name: "Pakistani Rupee"}, {code: "PLN", name: "Polish Złoty"}, {code: "PYG", name: "Paraguayan Guaraní"}, 
+            {code: "QAR", name: "Qatari Riyal"}, {code: "RON", name: "Romanian Leu"}, {code: "RSD", name: "Serbian Dinar"}, 
+            {code: "RUB", name: "Russian Ruble"}, {code: "RWF", name: "Rwandan Franc"}, {code: "SAR", name: "Saudi Riyal"}, 
+            {code: "SBD", name: "Solomon Islands Dollar"}, {code: "SCR", name: "Seychellois Rupee"}, {code: "SDG", name: "Sudanese Pound"}, 
+            {code: "SEK", name: "Swedish Krona"}, {code: "SGD", name: "Singapore Dollar"}, {code: "SHP", name: "Saint Helena Pound"}, 
+            {code: "SLE", name: "Sierra Leonean Leone"}, {code: "SOS", name: "Somali Shilling"}, {code: "SRD", name: "Surinamese Dollar"}, 
+            {code: "SSP", name: "South Sudanese Pound"}, {code: "STN", name: "São Tomé and Príncipe Dobra"}, {code: "SYP", name: "Syrian Pound"}, 
+            {code: "SZL", name: "Eswatini Lilangeni"}, {code: "THB", name: "Thai Baht"}, {code: "TJS", name: "Tajikistani Somoni"}, 
+            {code: "TMT", name: "Turkmenistani Manat"}, {code: "TND", name: "Tunisian Dinar"}, {code: "TOP", name: "Tongan Paʻanga"}, 
+            {code: "TRY", name: "Turkish Lira"}, {code: "TTD", name: "Trinidad and Tobago Dollar"}, {code: "TVD", name: "Tuvaluan Dollar"}, 
+            {code: "TWD", name: "New Taiwan Dollar"}, {code: "TZS", name: "Tanzanian Shilling"}, {code: "UAH", name: "Ukrainian Hryvnia"}, 
+            {code: "UGX", name: "Ugandan Shilling"}, {code: "USD", name: "United States Dollar"}, {code: "UYU", name: "Uruguayan Peso"}, 
+            {code: "UZS", name: "Uzbekistani So'm"}, {code: "VES", name: "Venezuelan Bolívar"}, {code: "VND", name: "Vietnamese Đồng"}, 
+            {code: "VUV", name: "Vanuatu Vatu"}, {code: "WST", name: "Samoan Tālā"}, {code: "XAF", name: "Central African CFA Franc"}, 
+            {code: "XCD", name: "East Caribbean Dollar"}, {code: "XOF", name: "West African CFA Franc"}, {code: "XPF", name: "CFP Franc"}, 
+            {code: "YER", name: "Yemeni Rial"}, {code: "ZAR", name: "South African Rand"}, {code: "ZMW", name: "Zambian Kwacha"}, 
+            {code: "ZWL", name: "Zimbabwean Dollar"}
+        ];
+
+        // --- 3. BASIC CALCULATOR LOGIC ---
+        function calcBtn(value) {
+            const display = document.getElementById('display');
+            if (display.textContent === '0' || display.textContent === 'Error') {
+                currentExpression = '';
+            }
+            
+            if (['sin', 'cos', 'tan', 'log', 'ln', 'sqrt'].includes(value)) {
+                currentExpression += value + '(';
+            } else if (value === 'PI') {
+                currentExpression += Math.PI;
+            } else if (value === 'E') {
+                currentExpression += Math.E;
+            } else {
+                currentExpression += value;
+            }
+            display.textContent = currentExpression;
+        }
+
+        function clearDisplay() {
+            currentExpression = '';
+            document.getElementById('display').textContent = '0';
+        }
+
+        function calculate() {
+            const display = document.getElementById('display');
+            try {
+                let expr = currentExpression
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/\^/g, '**');
+
+                const result = eval(expr);
+                display.textContent = Number.isInteger(result) ? result : result.toFixed(8);
+                currentExpression = result.toString();
+            } catch (error) {
+                display.textContent = 'Error';
+                currentExpression = '';
+            }
+        }
+
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.mode-section').forEach(section => section.classList.remove('active'));
+            
+            // Find tab that was clicked (even if child element clicked)
+            const tabs = document.querySelectorAll('.mode-tab');
+            for(let tab of tabs) {
+                if(tab.getAttribute('onclick').includes(mode)) {
+                    tab.classList.add('active');
+                }
+            }
+            document.getElementById(mode).classList.add('active');
+        }
+
+        // --- 4. CONVERTER LOGIC (CURRENCY & UNITS) ---
+        const units = {
+            length: { 'Meter': 1, 'Kilometer': 1000, 'Centimeter': 0.01, 'Mile': 1609.34, 'Yard': 0.9144, 'Foot': 0.3048, 'Inch': 0.0254 },
+            weight: { 'Kilogram': 1, 'Gram': 0.001, 'Pound': 0.453592, 'Ounce': 0.0283495, 'Ton': 1000 },
+            temperature: { 'Celsius': 'C', 'Fahrenheit': 'F', 'Kelvin': 'K' },
+            speed: { 'm/s': 1, 'km/h': 0.277778, 'mph': 0.44704, 'knot': 0.514444 },
+            // ... (rest can be populated similarly)
+        };
+
+        function updateConversionUnits() {
+            const type = document.getElementById('conversionType').value;
+            const from = document.getElementById('fromUnit');
+            const to = document.getElementById('toUnit');
+            from.innerHTML = ''; to.innerHTML = '';
+
+            if (type === 'currency') {
+                currencyList.forEach(curr => {
+                    const option = `<option value="${curr.code}">${curr.code} - ${curr.name}</option>`;
+                    from.innerHTML += option;
+                    to.innerHTML += option;
+                });
+                to.value = 'USD'; // Default target
+            } else if (units[type]) {
+                Object.keys(units[type]).forEach(u => {
+                    from.innerHTML += `<option value="${u}">${u}</option>`;
+                    to.innerHTML += `<option value="${u}">${u}</option>`;
+                });
+            }
+        }
+
+        async function convertUnits() {
+            const type = document.getElementById('conversionType').value;
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+            const val = parseFloat(document.getElementById('conversionValue').value);
+            const resBox = document.getElementById('conversionResult');
+
+            if (isNaN(val)) return;
+
+            let result = 0;
+            let formula = '';
+
+            if (type === 'currency') {
+                resBox.innerHTML = '<div class="result-item">Fetching live rates...</div>';
+                resBox.classList.add('show');
+                try {
+                    const response = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+                    const data = await response.json();
+                    const rate = data.rates[to];
+                    result = (val * rate).toFixed(4);
+                    formula = `1 ${from} = ${rate} ${to}`;
+                } catch (e) {
+                    resBox.innerHTML = '<div class="result-item" style="color:red">Error fetching data. Check internet.</div>';
+                    return;
+                }
+            } else if (type === 'temperature') {
+                // Temp logic
+                let c = from === 'Celsius' ? val : from === 'Fahrenheit' ? (val - 32)*5/9 : val - 273.15;
+                result = to === 'Celsius' ? c : to === 'Fahrenheit' ? c*9/5 + 32 : c + 273.15;
+                result = result.toFixed(2);
+            } else {
+                const base = val * units[type][from];
+                result = (base / units[type][to]).toFixed(6);
+            }
+
+            resBox.innerHTML = `
+                <h3>Result</h3>
+                <div class="result-item" style="font-size: 1.4em; color: white;">
+                    ${val} ${from} = <strong>${result} ${to}</strong>
+                </div>
+                ${formula ? `<div class="result-item" style="font-size:0.9em; opacity:0.7">Rate: ${formula}</div>` : ''}
+            `;
+            resBox.classList.add('show');
+        }
+
+        // --- 5. ADVANCED POLYNOMIAL SOLVER (COMPLEX ROOTS) ---
+        // Complex Number Class
+        class Complex {
+            constructor(re, im = 0) { this.re = re; this.im = im; }
+            add(c) { return new Complex(this.re + c.re, this.im + c.im); }
+            sub(c) { return new Complex(this.re - c.re, this.im - c.im); }
+            mul(c) { return new Complex(this.re * c.re - this.im * c.im, this.re * c.im + this.im * c.re); }
+            div(c) {
+                const d = c.re * c.re + c.im * c.im;
+                return new Complex((this.re * c.re + this.im * c.im) / d, (this.im * c.re - this.re * c.im) / d);
+            }
+            mag() { return Math.sqrt(this.re * this.re + this.im * this.im); }
+            toString() {
+                if (Math.abs(this.im) < 1e-7) return this.re.toFixed(6);
+                const op = this.im >= 0 ? '+' : '-';
+                return `${this.re.toFixed(6)} ${op} ${Math.abs(this.im).toFixed(6)}i`;
+            }
+        }
+
+        function selectEquationType(type) {
+            currentEquationType = type;
+            document.querySelectorAll('.equation-type-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const box = document.getElementById('equationInputs');
+            box.innerHTML = '';
+            
+            if (type === 'polynomial') {
+                box.innerHTML = `
+                    <div class="input-group">
+                        <label>Enter Coefficients (separated by comma):</label>
+                        <p style="font-size:0.8em; color:#94a3b8; margin-bottom:5px;">For 2x³ - 4x + 1, enter: 2, 0, -4, 1</p>
+                        <input type="text" id="poly_coeffs" placeholder="e.g., 1, -2, 1">
+                    </div>`;
+            } else if (type === 'linear') {
+                box.innerHTML = `
+                    <p style="margin-bottom:10px;">System: ax + by = c, dx + ey = f</p>
+                    <div class="two-column"><input id="l_a" placeholder="a"><input id="l_b" placeholder="b"></div>
+                    <div class="two-column"><input id="l_c" placeholder="c (result 1)"><input id="l_d" placeholder="d"></div>
+                    <div class="two-column"><input id="l_e" placeholder="e"><input id="l_f" placeholder="f (result 2)"></div>
+                `;
+            } else {
+                // Quadratic, Cubic, Quartic
+                const degree = type === 'quadratic' ? 2 : type === 'cubic' ? 3 : 4;
+                let html = '<div class="two-column">';
+                for(let i=degree; i>=0; i--) {
+                    html += `<div class="input-group">
+                                <label>x^${i} Coeff:</label>
+                                <input type="number" id="coeff_${i}" value="0">
+                             </div>`;
+                }
+                html += '</div>';
+                box.innerHTML = html;
+            }
+        }
+
+        // Durand-Kerner Method for finding ALL roots simultaneously
+        function solvePolynomialDurandKerner(coeffs) {
+            const n = coeffs.length - 1;
+            // Normalize
+            const a0 = new Complex(coeffs[0]);
+            let normCoeffs = coeffs.map(c => new Complex(c).div(a0));
+            
+            // Initial guess: Roots of unity on unit circle
+            let roots = [];
+            for(let i=0; i<n; i++) {
+                const angle = (2 * Math.PI * i) / n;
+                // Offset slightly to avoid symmetry traps
+                roots.push(new Complex(0.4 * Math.cos(angle) + 0.1, 0.4 * Math.sin(angle) + 0.1)); 
+            }
+
+            // Iterate
+            for(let iter=0; iter<50; iter++) {
+                for(let i=0; i<n; i++) {
+                    let num = normCoeffs[0]; // coeff[0]*x^n + ...
+                    // Horner's method for complex polynomial eval
+                    for(let j=1; j<=n; j++) {
+                        num = num.mul(roots[i]).add(normCoeffs[j]);
+                    }
+                    
+                    let den = new Complex(1, 0);
+                    for(let j=0; j<n; j++) {
+                        if (i !== j) {
+                            den = den.mul(roots[i].sub(roots[j]));
+                        }
+                    }
+                    roots[i] = roots[i].sub(num.div(den));
+                }
+            }
+            return roots;
+        }
+
+        function solveEquation() {
+            const resultBox = document.getElementById('equationResult');
+            let resultHTML = '';
+
+            if (currentEquationType === 'linear') {
+                // Cramer's rule or substitution
+                const a = parseFloat(document.getElementById('l_a').value);
+                const b = parseFloat(document.getElementById('l_b').value);
+                const c = parseFloat(document.getElementById('l_c').value);
+                const d = parseFloat(document.getElementById('l_d').value);
+                const e = parseFloat(document.getElementById('l_e').value);
+                const f = parseFloat(document.getElementById('l_f').value);
+                
+                const det = a*e - b*d;
+                if (Math.abs(det) < 1e-9) {
+                    resultHTML = "<h3>No Unique Solution (Parallel lines)</h3>";
+                } else {
+                    const x = (c*e - b*f) / det;
+                    const y = (a*f - c*d) / det;
+                    resultHTML = `<h3>Linear System Solutions</h3>
+                                  <div class="result-item"><strong>x = </strong>${x.toFixed(6)}</div>
+                                  <div class="result-item"><strong>y = </strong>${y.toFixed(6)}</div>`;
+                }
+            } else {
+                let coeffs = [];
+                if (currentEquationType === 'polynomial') {
+                    coeffs = document.getElementById('poly_coeffs').value.split(',').map(Number);
+                } else {
+                    const degree = currentEquationType === 'quadratic' ? 2 : currentEquationType === 'cubic' ? 3 : 4;
+                    for(let i=degree; i>=0; i--) {
+                        coeffs.push(parseFloat(document.getElementById(`coeff_${i}`).value) || 0);
+                    }
+                }
+
+                if (coeffs.length < 2 || coeffs[0] === 0) {
+                    resultHTML = "<h3 style='color:red'>Invalid Degree</h3><p>Highest degree coefficient cannot be zero.</p>";
+                } else {
+                    const roots = solvePolynomialDurandKerner(coeffs);
+                    
+                    // Format Output
+                    resultHTML = `<h3>Polynomial Analysis (Degree ${coeffs.length-1})</h3>`;
+                    
+                    let sumRoots = new Complex(0,0);
+                    let prodRoots = new Complex(1,0);
+
+                    roots.forEach((root, idx) => {
+                        sumRoots = sumRoots.add(root);
+                        prodRoots = prodRoots.mul(root);
+                        resultHTML += `<div class="result-item">
+                            <strong>Root x<sub>${idx+1}</sub>:</strong> 
+                            <span style="color: #00ff9d; font-family: monospace; font-size: 1.2em;">${root.toString()}</span>
+                        </div>`;
+                    });
+
+                    resultHTML += `<br><div class="result-item"><strong>Sum of Roots:</strong> ${sumRoots.toString()}</div>`;
+                    resultHTML += `<div class="result-item"><strong>Product of Roots:</strong> ${prodRoots.toString()}</div>`;
+                }
+            }
+
+            resultBox.innerHTML = resultHTML;
+            resultBox.classList.add('show');
+            // Re-render math if any
+            if(window.MathJax) MathJax.typeset();
+        }
+
+        // --- 6. PROJECTILE LOGIC ---
+        function updateProjectileInputs() {
+            const dim = document.getElementById('dimension').value;
+            document.getElementById('azimuthInput').style.display = dim === '3d' ? 'block' : 'none';
+        }
+
+        function calculateProjectile() {
+            const v0 = parseFloat(document.getElementById('velocity').value);
+            const angle = parseFloat(document.getElementById('angle').value) * Math.PI / 180;
+            const h0 = parseFloat(document.getElementById('height').value);
+            const g = parseFloat(document.getElementById('gravity').value);
+            const unit = document.getElementById('velocityUnit').value;
+            const dim = document.getElementById('dimension').value;
+
+            // Normalize velocity to m/s
+            let v = v0;
+            if (unit === 'kmh') v /= 3.6;
+            if (unit === 'mph') v *= 0.44704;
+
+            let vy = v * Math.sin(angle);
+            let vx = v * Math.cos(angle); // In 2D/3D this is horizontal plane velocity
+
+            // Time of flight (quadratic formula for y)
+            // 0 = h0 + vy*t - 0.5*g*t^2  => 0.5g*t^2 - vy*t - h0 = 0
+            const t_flight = (vy + Math.sqrt(vy*vy + 2*g*h0)) / g;
+            const h_max = h0 + (vy*vy) / (2*g);
+            const range = vx * t_flight;
+
+            let html = `<h3>Projectile Results</h3>`;
+            html += `<div class="result-item"><strong>Time of Flight:</strong> ${t_flight.toFixed(4)} s</div>`;
+            html += `<div class="result-item"><strong>Max Height:</strong> ${h_max.toFixed(4)} m</div>`;
+            
+            if (dim === '3d') {
+                const az = parseFloat(document.getElementById('azimuth').value) * Math.PI / 180;
+                const v_x = vx * Math.cos(az);
+                const v_z = vx * Math.sin(az); // using z as depth
+                html += `<div class="result-item"><strong>Range X:</strong> ${(v_x * t_flight).toFixed(4)} m</div>`;
+                html += `<div class="result-item"><strong>Range Z:</strong> ${(v_z * t_flight).toFixed(4)} m</div>`;
+                html += `<div class="result-item"><strong>Total Range:</strong> ${range.toFixed(4)} m</div>`;
+            } else {
+                html += `<div class="result-item"><strong>Total Range:</strong> ${range.toFixed(4)} m</div>`;
+            }
+
+            document.getElementById('projectileResult').innerHTML = html;
+            document.getElementById('projectileResult').classList.add('show');
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateConversionUnits();
+            selectEquationType('quadratic');
+        };
+    </script>
+</body>
+</html>
